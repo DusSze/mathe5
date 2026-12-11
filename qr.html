@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-Codes Mathe 5</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--bg:#fff;--text:#1b1f2a;--muted:#5d6577;--line:#d9dce5}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+  h1{font-size:1.3rem;margin:0 0 4px}
+  p.hinweis{color:var(--muted);margin:0 0 16px}
+  h2{font-size:1.1rem;margin:24px 0 8px;break-after:avoid}
+  .raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .karte{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;break-inside:avoid}
+  .karte .qr{display:flex;justify-content:center;margin-bottom:8px}
+  .karte .t{font-weight:600}
+  .karte .u{font-size:.7rem;color:var(--muted);word-break:break-all;margin-top:4px}
+  button{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#f2f4f8;cursor:pointer;margin-bottom:12px}
+  @media print{button,p.hinweis{display:none}}
+</style>
+</head>
+<body>
+<h1>QR-Codes</h1>
+<p class="hinweis">Jeder Code führt direkt zur Animation bzw. zum Gelingensnachweis. Rechtsklick auf einen Code → „Bild kopieren“ zum Einfügen ins Arbeitsblatt.</p>
+<button onclick="print()">Alle drucken</button>
+<div id="ausgabe"></div>
+<script src="inhalte.js"></script>
+<script>
+  const basis = location.href.replace(/qr\.html.*$/, '');
+  const aus = document.getElementById('ausgabe');
+  for (const mp of (window.INHALTE || [])) {
+    const h = document.createElement('h2'); h.textContent = `${mp.mp} · ${mp.thema}`; aus.appendChild(h);
+    const r = document.createElement('div'); r.className = 'raster'; aus.appendChild(r);
+    for (const k of mp.kapitel) for (const e of k.eintraege) {
+      const url = basis + e.datei;
+      const c = document.createElement('div'); c.className = 'karte';
+      c.innerHTML = '<div class="qr"></div><div class="t"></div><div class="u"></div>';
+      c.querySelector('.t').textContent = e.titel;
+      c.querySelector('.u').textContent = url;
+      r.appendChild(c);
+      new QRCode(c.querySelector('.qr'), {text: url, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M});
+    }
+  }
+</script>
+</body>
+</html>
