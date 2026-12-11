@@ -1,0 +1,9 @@
+/* Klasse 5: Stellenwerttafel, Auswahlfelder, Raster */
+select.box.sel { width: auto; min-width: 10em; max-width: 100%; font: 600 17px var(--font-body); padding: 5px 8px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.swt { border-collapse: collapse; margin: 6px 0; font-size: 20px; font-weight: 700; }
+.swt th, .swt td { border: 2px solid var(--line); min-width: 2.2em; height: 2em; text-align: center; padding: 2px 6px; }
+.swt th { color: var(--zaehler, #d62839); font-size: 15px; }
+.swt td.lbl { border: 0; color: var(--muted); font-size: 15px; min-width: 1.6em; }
+.gwrap { display: inline-block; overflow-x: auto; max-width: 100%; }
+.fehler { display: flex; flex-wrap: wrap; gap: 18px; }
+.sol .cg { font-size: 22px; }

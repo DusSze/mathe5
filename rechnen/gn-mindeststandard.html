@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelingensnachweis Rechnen Mindest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #eef1fb; --card: #ffffff; --ink: #16193a; --muted: #5a5f80; --line: #d5daf0;
+  --brand: #0033ff; --brand-ink: #ffffff; --zaehler: #d62839; --nenner: #0a5bd6;
+  --fill: #ff9f1c; --fill-soft: #ffe4bf; --cell: #f4f6fd;
+  --good: #1f8a4c; --good-bg: #e2f5ea; --warn: #b25e00; --warn-bg: #fff1dc; --bad: #c0392b; --bad-bg: #fde6e3;
+  --tip-bg: #f1f3fa; --red: #e30613;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+    --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+  --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar { background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; }
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center; font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar .ttl { flex: 1; min-width: 0; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.badge { display: inline-block; background: var(--red); color: #fff; border-radius: 6px; padding: 0 8px; font-weight: 700; font-size: 13px; margin-left: 4px; }
+.timer { flex: none; background: rgba(255,255,255,.18); border-radius: 10px; padding: 6px 10px; font: 700 20px var(--font-body); font-variant-numeric: tabular-nums; text-align: center; min-width: 78px; }
+.timer small { display: block; font-size: 11px; font-weight: 500; opacity: .85; }
+.timer.low { background: var(--fill); color: #16193a; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { outline: 3px solid var(--brand); outline-offset: 2px; }
+.progress button.ok1 { background: var(--good); border-color: var(--good); color: #fff; }
+.progress button.help { background: var(--fill); border-color: var(--fill); color: #16193a; }
+.progress button.sol { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 16px; max-width: 62ch; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid var(--ink); padding: 2px 4px 0; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 28px); font-weight: 700; margin: 0; }
+.op { color: var(--muted); font-weight: 500; }
+.items { display: grid; gap: 14px; margin: 8px 0 4px; }
+.item { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.item .lbl { font-weight: 700; color: var(--muted); min-width: 26px; }
+.item.ok { border-color: var(--good); background: var(--good-bg); }
+.item.no { border-color: var(--warn); background: var(--warn-bg); }
+.story { background: var(--tip-bg); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; font-size: 18px; }
+.ans { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.ans .barline { width: 64px; border-top: 3px solid var(--ink); }
+input.box { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+input.box.n { color: var(--zaehler); } input.box.d { color: var(--nenner); }
+input.box.wide { width: 88px; }
+.unit { font-size: 22px; font-weight: 700; }
+input:focus-visible, .btn:focus-visible, .progress button:focus-visible, .link:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.go { background: var(--good); border-color: var(--good); color: #fff; }
+.btn:disabled { opacity: .35; cursor: default; }
+.link { background: none; border: 0; color: var(--brand); font: 600 15px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.fb { font-size: 16px; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.tips { display: grid; gap: 8px; margin-top: 10px; }
+.hint { background: var(--tip-bg); border-left: 5px solid var(--fill); border-radius: 8px; padding: 8px 12px; font-size: 16px; }
+.hint .math { font-size: 20px; display: inline-flex; vertical-align: middle; }
+.sol { border: 2px dashed var(--bad); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.sol h3 { margin: 0 0 6px; font-size: 16px; color: var(--bad); }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.steps .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); flex: 1 1 150px; min-width: 0; }
+.steps .math { font-size: clamp(19px, 4.4vw, 24px); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .5s both; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.rules { display: grid; gap: 10px; margin: 6px 0 18px; padding: 0; list-style: none; counter-reset: r; }
+.rules li { counter-increment: r; padding-left: 38px; position: relative; }
+.rules li::before { content: counter(r); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; background: var(--c); border: 2px solid var(--b, var(--c)); }
+label.name { display: grid; gap: 4px; font-weight: 700; max-width: 360px; margin-bottom: 16px; }
+label.name input { font: 500 18px var(--font-body); padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.timeup { background: var(--fill-soft); border-radius: 10px; padding: 10px 14px; font-weight: 600; margin-bottom: 12px; }
+table.res { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 16px; }
+table.res th, table.res td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.res th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.pill.ok1 { background: var(--good-bg); color: var(--good); }
+.pill.help { background: var(--fill-soft); color: var(--warn); }
+.pill.sol { background: var(--bad-bg); color: var(--bad); }
+.pill.open { background: var(--tip-bg); color: var(--muted); }
+.score { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 8px 0 6px; }
+.meter { flex: 1 1 220px; height: 22px; background: var(--cell); border-radius: 999px; overflow: hidden; border: 2px solid var(--line); }
+.meter i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 999px; transition: width 1.4s ease; }
+.big { font: 800 clamp(30px, 7vw, 44px)/1 var(--font-display); }
+.todo { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 12px 16px; margin-top: 8px; }
+.todo ul { margin: 6px 0 0; padding-left: 20px; }
+.stamp { font-size: 14px; color: var(--muted); margin-top: 14px; }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print { header.bar .timer, .controls, .progress { display: none; } body { background: #fff; } }
+.fb.pts { background: var(--tip-bg); color: var(--ink); }
+.cap { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.grade { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-radius: 14px; padding: 16px 18px; border: 3px solid; }
+.grade.pass { background: var(--good-bg); border-color: var(--good); }
+.grade.fail { background: var(--bad-bg); border-color: var(--bad); }
+.grade .gl, .grade .gr { display: grid; gap: 2px; }
+.grade .gr { text-align: right; }
+.grade .note { font: 800 clamp(22px, 5vw, 30px)/1.1 var(--font-display); }
+.grade .pf { font-weight: 700; font-size: 18px; }
+.grade.pass .pf { color: var(--good); } .grade.fail .pf { color: var(--bad); }
+.meter { display: block; margin: 8px 0 4px; }
+h3.sub { font-family: var(--font-display); font-size: 22px; margin: 22px 0 4px; }
+.tw { overflow-x: auto; }
+table.ov td { vertical-align: middle; }
+table.ov .math { font-size: 18px; gap: 4px 6px; }
+table.ov .frac { font-size: 17px; }
+table.ov td.nr { font-weight: 700; color: var(--muted); }
+table.ov td.pt { white-space: nowrap; font-weight: 700; }
+table.ov tr.ok1 td.pt { color: var(--good); } table.ov tr.help td.pt { color: var(--warn); } table.ov tr.sol td.pt { color: var(--bad); }
+.sym { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; }
+.sym.ok1 { background: var(--good-bg); } .sym.help { background: var(--fill-soft); } .sym.sol { background: var(--bad-bg); } .sym.open { background: var(--tip-bg); }
+table.key tr.me td { background: var(--fill-soft); font-weight: 700; }
+.aw { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; border-radius: 10px; padding: 2px 4px; vertical-align: middle; }
+.aw .ans { flex: none; }
+.awcap { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 1.2; color: var(--muted); font-weight: 600; white-space: nowrap; text-align: center; }
+.awcap .frac { font-size: 11px; }
+.awcap .frac .d { border-top-width: 1.5px; padding-top: 0; }
+.item { align-items: center; row-gap: 14px; }
+.item.hascap { padding-bottom: 34px; }
+.item .math { margin: 0; }
+.item .lbl { align-self: center; }
+.item > .op { align-self: center; }
+.aw.ok input.box { border-color: var(--good); background: var(--good-bg); }
+.aw.no input.box { border-color: var(--warn); background: var(--warn-bg); }
+.tzcards { display: grid; gap: 12px; margin: 8px 0; }
+.tzcard { border: 2px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.tzcard.help { border-left-color: var(--fill); }
+.tzcard.sol, .tzcard.open { border-left-color: var(--bad); }
+.tzhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tzpts { font-weight: 700; color: var(--muted); font-size: 14px; }
+.tzrule { background: var(--tip-bg); border-radius: 8px; padding: 6px 10px; font-size: 15px; }
+.tzdo { font-size: 15px; }
+.strong { background: var(--good-bg); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.strong ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+.item.kz { margin-left: 28px; border-style: dashed; background: var(--tip-bg); }
+.item.kz .kzt { font-weight: 700; color: var(--muted); }
+.item.kz.done input.box { border-color: var(--good); background: var(--good-bg); }
+.item.kz + .item.kz { margin-top: -6px; }
+
+/* ===== Karo-Raster für schriftliches Rechnen ===== */
+:root { --karo: #c9d3ef; --carry: #d62839; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --karo: #343a6e; --carry: #ff6b78; } }
+:root[data-theme="dark"] { --karo: #343a6e; --carry: #ff6b78; }
+.cg { display: inline-grid; grid-template-columns: repeat(var(--n), 1.9em); grid-auto-rows: 1.9em; font: 700 clamp(22px, 5.4vw, 30px)/1 var(--font-body);
+  background-image: linear-gradient(var(--karo) 1px, transparent 1px), linear-gradient(90deg, var(--karo) 1px, transparent 1px);
+  background-size: 1.9em 1.9em; border-right: 1px solid var(--karo); border-bottom: 1px solid var(--karo); margin: 8px 0 4px; vertical-align: top; }
+.cg .c { display: grid; place-items: center; min-width: 0; position: relative; }
+.cg .c.hd { color: var(--carry); font-size: .55em; }
+.cg .c.sg { color: var(--ink); }
+.cg .c.car { color: var(--carry); font-size: .6em; align-content: end; padding-bottom: 2px; }
+.cg .c.top { border-top: 3px solid var(--ink); }
+.cg .c.dbl { border-bottom: 6px double var(--ink); }
+.cg .c.cur:not(.hd) { background: var(--fill-soft); }
+.cg .c.hd.cur { text-decoration: underline 3px; }
+.cg input.box { width: 1.45em; height: 1.45em; font: 700 1em var(--font-body); padding: 0; border-radius: 6px; }
+.cg input.box.s { width: 1.7em; height: 1.7em; font-size: 1em; }
+.cg .hl { padding: 0 3px; }
+.exgrid { overflow-x: auto; }
+.exshort { font-size: 15px; color: var(--muted); margin-top: 2px; }
+.choices .btn .cg { font-size: 20px; margin: 2px 0; }
+.verdict .cg { font-size: 20px; }
+.anim .cg .nw { animation: fadein .5s both; animation-delay: calc(.4s + var(--k, 0) * 180ms); }
+.anim .cg .c.car.nw { animation-delay: 1.4s; }
+.anim .cg .c.rs.nw { animation-delay: .9s; }
+@keyframes lineIn { from { border-top-color: transparent; } }
+@keyframes dblIn { from { border-bottom-color: transparent; } }
+.anim .cg .c.nwl { animation: lineIn .8s both; animation-delay: .5s; }
+.anim .cg .c.nwd { animation: dblIn .8s both; animation-delay: .5s; }
+.anim .cg .c.rs.nw.nwd { animation: fadein .5s both, dblIn .8s both; }
+.say { font-size: 17px; margin: 4px 0 0; max-width: 62ch; }
+.logo .pm { font-size: 34px; line-height: 1; }
+
+/* Klasse 5: Stellenwerttafel, Auswahlfelder, Raster */
+select.box.sel { width: auto; min-width: 10em; max-width: 100%; font: 600 17px var(--font-body); padding: 5px 8px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.swt { border-collapse: collapse; margin: 6px 0; font-size: 20px; font-weight: 700; }
+.swt th, .swt td { border: 2px solid var(--line); min-width: 2.2em; height: 2em; text-align: center; padding: 2px 6px; }
+.swt th { color: var(--zaehler, #d62839); font-size: 15px; }
+.swt td.lbl { border: 0; color: var(--muted); font-size: 15px; min-width: 1.6em; }
+.gwrap { display: inline-block; overflow-x: auto; max-width: 100%; }
+.fehler { display: flex; flex-wrap: wrap; gap: 18px; }
+.sol .cg { font-size: 22px; }
+
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span style="font-size:24px">+ −</span></div></div>
+    <div class="ttl">
+      <h1>Gelingensnachweis</h1>
+      <p>Mathematik Rechnen 5 · Addieren und Subtrahieren <span class="badge" style="background:#f39200">Mindeststandard</span></p>
+    </div>
+    <div class="timer" id="timer" hidden><span id="clock">20:00</span><small>Minuten</small></div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Aufgaben" hidden></nav>
+    <div id="stage"></div>
+    <div class="controls" id="controls" hidden>
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Rechne zuerst im Heft. Trage dann dein Ergebnis ein und drücke „Prüfen“.</footer>
+</div>
+
+<script>
+/* ===== Schriftlich rechnen: Karo-Raster, Rechnung Spalte für Spalte ===== */
+const PVN = ["E", "Z", "H", "T", "ZT", "HT", "M"];
+const NAME = ["Einer", "Zehner", "Hunderter", "Tausender", "Zehntausender", "Hunderttausender", "Millionen"];
+/* Zahl mit schmalem Abstand ab 5 Stellen: 42 053 */
+const fz = n => { const s = String(n); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : s; };
+const say = (t, isNew = true) => `<p class="lead ${isNew ? "nw" : ""}">${t}</p>`;
+const nw = (html, tag = "div", cls = "", k = 0) => `<${tag} class="nw ${cls}" style="--k:${k}">${html}</${tag}>`;
+const op = s => `<span class="op">${s}</span>`;
+const res = s => `<span class="res">${s}</span>`;
+
+/* G: schriftliche Rechnung im Karo-Raster.
+   nums: Zahlen (oben die erste), sign "+" oder "−".
+   o.n Spalten · o.rows wie viele Zahlen zu sehen sind · o.ops Rechenzeichen zeigen · o.line Strich und Übertragszeile
+   o.res / o.car: {Spalte: Inhalt}, Spalte 0 = Einer · o.cur: Spalte markieren · o.dbl: doppelt unterstrichen
+   neu (bewegt sich): o.nwRow (Zeile), o.nwOp, o.nwLine, o.nwRes [Spalten], o.nwCar [Spalten], o.nwDbl
+   o.left: Zahlen falsch linksbündig (nur für die Auswahl „Welche ist richtig?“) */
+function G(nums, sign, o = {}) {
+  const n = o.n || Math.max(...nums.map(x => String(x).length));
+  const rows = nums.slice(0, o.rows ?? nums.length), ops = o.ops ?? true;
+  const cur = c => (o.cur === c ? " cur" : "");
+  const has = (arr, c) => (arr || []).includes(c);
+  let h = `<span class="cg" style="--n:${n + 1}" role="img" aria-label="${nums.map(fz).join(` ${sign} `)}">`;
+  if (o.head !== false) { h += `<span class="c hd"></span>`; for (let c = n - 1; c >= 0; c--) h += `<span class="c hd${cur(c)}">${PVN[c]}</span>`; }
+  rows.forEach((x, r) => {
+    const s = String(x), isNew = o.nwRow === r;
+    h += `<span class="c sg${(o.nwOp && r > 0) || (isNew && ops) ? " nw" : ""}">${r > 0 && ops ? sign : ""}</span>`;
+    for (let c = n - 1; c >= 0; c--) {
+      const idx = o.left ? n - 1 - c : s.length - 1 - c;
+      const d = idx >= 0 && idx < s.length ? s[idx] : "";
+      h += `<span class="c${cur(c)}${isNew ? " nw" : ""}" style="--k:${n - 1 - c}">${d}</span>`;
+    }
+  });
+  if (o.line) {
+    h += `<span class="c car"></span>`;
+    for (let c = n - 1; c >= 0; c--) { const v = o.car?.[c]; h += `<span class="c car${cur(c)}${has(o.nwCar, c) ? " nw" : ""}">${v ?? ""}</span>`; }
+    const top = ` top${o.nwLine ? " nwl" : ""}${o.dbl ? " dbl" : ""}${o.nwDbl ? " nwd" : ""}`;
+    h += `<span class="c${top}"></span>`;
+    for (let c = n - 1; c >= 0; c--) { const v = o.res?.[c]; h += `<span class="c rs${top}${cur(c)}${has(o.nwRes, c) ? " nw" : ""}">${v ?? ""}</span>`; }
+  }
+  return h + `</span>`;
+}
+
+const zahl = len => rnd(10 ** (len - 1), 10 ** len - 1);
+const dig = (x, c) => { const s = String(x); return c < s.length ? +s[s.length - 1 - c] : null; };
+
+/* Rechnung Spalte für Spalte (eine Methode: Addition mit Übertrag, Subtraktion durch Ergänzen mit Übertrag) */
+function calcAdd(nums) {
+  const L = Math.max(...nums.map(x => String(x).length)), total = nums.reduce((a, b) => a + b, 0), cols = [];
+  let cin = 0;
+  for (let c = 0; c < L; c++) {
+    const parts = nums.map(x => dig(x, c)).filter(d => d !== null), s = parts.reduce((a, b) => a + b, 0) + cin;
+    cols.push({ c, parts, cin, s, d: s % 10, nc: Math.floor(s / 10) });
+    cin = Math.floor(s / 10);
+  }
+  return { cols, result: total, n: String(total).length, lead: cin };
+}
+function calcSub(nums) {
+  const [top, ...subs] = nums, L = String(top).length, result = top - subs.reduce((a, b) => a + b, 0), cols = [];
+  let cin = 0;
+  for (let c = 0; c < L; c++) {
+    const parts = subs.map(x => dig(x, c)).filter(d => d !== null), b = parts.reduce((a, x) => a + x, 0) + cin, t = dig(top, c);
+    const k = b <= t ? 0 : Math.ceil((b - t) / 10), target = t + 10 * k, d = target - b;
+    cols.push({ c, parts, cin, b, t, k, target, d, nc: k, lead0: c >= String(result).length });
+    cin = k;
+  }
+  return { cols, result, n: L };
+}
+const carries = cols => cols.filter(x => x.nc > 0).length;
+
+/* Übungsaufgabe für die Engine: Schritt 1 Aufschreiben, dann jede Spalte, dann Ergebnis */
+function exercise(sign, nums, title) {
+  const isAdd = sign === "+", C = isAdd ? calcAdd(nums) : calcSub(nums), n = Math.max(C.n, ...nums.map(x => String(x).length));
+  const q = nums.map(fz).join(` ${sign} `), steps = [];
+  const lens = nums.map(x => String(x).length), same = lens.every(l => l === lens[0]);
+  /* Schritt 1 */
+  if (!same) {
+    const right = G(nums, sign, { n }), wrong = G(nums, sign, { n, left: true }), ans = rnd(0, 1);
+    steps.push({ t: "Stellengerecht untereinander schreiben", say: "Welche Rechnung ist richtig aufgeschrieben?",
+      choice: { opts: ans ? [wrong, right] : [right, wrong], ans, cls: "ok", why: "Schau auf die Einer. Sie müssen ganz rechts genau untereinander stehen." },
+      short: "Einer unter Einer, Zehner unter Zehner …" });
+  } else {
+    const ans = rnd(0, 1), o = ["Rechts bei den Einern", "Links bei der größten Stelle"];
+    steps.push({ t: "Wo fängst du an?", say: "Die Zahlen stehen schon stellengerecht untereinander. Mit welcher Spalte beginnst du?",
+      m: `<div class="exgrid">${G(nums, sign, { n, line: true })}</div>`,
+      choice: { opts: ans ? [o[1], o[0]] : o, ans, cls: "ok", why: "Du beginnst immer rechts bei den Einern, weil der Übertrag nach links weiterwandert." },
+      short: "Du beginnst rechts bei den Einern." });
+  }
+  const R = {}, K = {};
+  C.cols.forEach((x, i) => {
+    const last = i === C.cols.length - 1, c = x.c, rr = { ...R }, kk = { ...K };
+    let how, tips, say, short;
+    if (isAdd) {
+      const sumTxt = x.parts.join(" + ") + (x.cin ? ` + ${x.cin}` : "");
+      rr[c] = B(x.d);
+      if (!last) kk[c + 1] = B(x.nc, { z: true, s: true, shown: x.nc ? String(x.nc) : "" });
+      else if (x.nc) rr[c + 1] = B(x.nc);
+      say = (i === 0 ? "Beginne rechts. Addiere alle Einer." : `Addiere alle ${NAME[c]}${x.cin ? " und den Übertrag" : ""}.`) +
+        (last && x.nc ? " Das ist die letzte Spalte: Ein Übertrag kommt ganz nach vorn ins Ergebnis." : last ? "" : " Schreibe die Ziffer unter den Strich. Gibt es einen Übertrag, kommt er klein in die nächste Spalte. Kein Übertrag? Dann bleibt das kleine Kästchen leer.");
+      how = `${sumTxt} = ${x.s} → schreibe ${x.d}` + (x.nc ? (last ? `, die ${x.nc} kommt ganz nach vorn` : `, Übertrag ${x.nc}`) : "");
+      short = `${NAME[c]}: ${how}`;
+      tips = [`Rechne: ${sumTxt} = ?` + (x.cin ? ` Die ${x.cin} ist der Übertrag aus der Spalte davor.` : ""),
+        x.s > 9 ? `${sumTxt} = ${x.s}. Die ${x.d} kommt unter den Strich, die ${x.nc} ${last ? "ganz nach vorn" : "ist der Übertrag"}.` : `${sumTxt} = ${x.s}. Das ist nicht größer als 9: Schreibe ${x.d}${last ? "" : ". Kein Übertrag"}.`];
+    } else {
+      const under = x.parts.length + (x.cin ? 1 : 0);
+      const lower = x.parts.concat(x.cin ? [x.cin] : []).join(" + ");
+      rr[c] = B(x.d, x.lead0 ? { z: true, shown: "" } : {});
+      if (!last) kk[c + 1] = B(x.nc, { z: true, s: true, shown: x.nc ? String(x.nc) : "" });
+      const pre = under > 1 ? `${lower} = ${x.b}. ` : under === 0 ? "Unten steht nichts, also 0. " : "";
+      const core = x.k ? `${x.b} + ? = ${x.t} geht nicht. ${x.b} + ${x.d} = ${x.target}` : `${x.b} + ${x.d} = ${x.t}`;
+      how = pre + core + (x.lead0 ? " → ganz vorne schreibst du keine 0" : ` → schreibe ${x.d}`) + (x.k ? `, Übertrag ${x.k}` : "");
+      short = `${NAME[c]}: ${how}`;
+      say = (under > 1 ? "Addiere zuerst die unteren Ziffern" + (x.cin ? " und den Übertrag" : "") + ". " : x.cin ? "Denk an den Übertrag: Er gehört zur unteren Zahl. " : "") +
+        `Ergänze dann von unten nach oben bis zur oberen Ziffer.` + (last ? "" : " Musst du über 10 gehen, schreibe den Übertrag klein in die nächste Spalte. Kein Übertrag? Dann bleibt das kleine Kästchen leer.");
+      tips = [`${under > 1 ? `Unten zusammen: ${lower} = ${x.b}. ` : ""}Frage: ${x.b} + ? = ${x.t}`,
+        x.k ? `${x.b} ist größer als ${x.t}. Rechne bis ${x.target}: ${x.b} + ${x.d} = ${x.target}. Schreibe ${x.d}, Übertrag ${x.k}.`
+          : x.lead0 ? `${x.b} + 0 = ${x.t}. Ganz vorne schreibst du keine 0. Lass das Kästchen leer.` : `${x.b} + ${x.d} = ${x.t}. Kein Übertrag.`];
+    }
+    const lab = `${NAME[c]} ${isAdd ? "addieren" : "subtrahieren"}`;
+    steps.push({ t: lab, say, m: `<div class="exgrid">${G(nums, sign, { n, line: true, res: rr, car: kk, cur: c })}</div>`, how: `<div class="math small">${how}</div>`, tips, short });
+    R[c] = x.lead0 ? "" : x.d; K[c + 1] = x.nc ? x.nc : "";
+    if (isAdd && last && x.nc) R[c + 1] = x.nc;
+  });
+  steps.push({ t: "Ergebnis doppelt unterstreichen", say: "Fertig gerechnet! Unterstreiche das Ergebnis doppelt und schreibe es auf.",
+    m: `<div class="exgrid">${G(nums, sign, { n, line: true, res: R, car: K, dbl: true })}</div><div class="math small">${q} = ${B(C.result, { w: true, shown: fz(C.result) })}</div>`,
+    tips: ["Lies die Ziffern unter dem Strich von links nach rechts."], short: `Ergebnis: ${q} = ${fz(C.result)}` });
+  return { title, q: `<div class="math">${q}</div>`, steps, done: `<div class="math small">${q} = ${fz(C.result)}</div>` };
+}
+
+const LEVEL = "M", MIN = 20;
+const M = (s) => `<span class="math">${s}</span>`;
+const E = `<span class="op">=</span>`;
+const TXT = (s) => `<span class="op" style="font-size:20px">${s}</span>`;
+const F = (n, d) => `${n}/${d}`; /* wird hier nicht gebraucht, die Auswertung ruft es nur bei Brüchen auf */
+
+const TZ = [
+  { name: "Ich kann Zahlen in die Stellenwerttafel eintragen und ablesen.", input: "INPUT Stellenwerttafel", ab: "AB Stellenwerttafel" },
+  { name: "Ich kann die Fachbegriffe der Addition und Subtraktion anwenden.", input: "INPUT Fachbegriffe", ab: "AB Fachbegriffe" },
+  { name: "Ich kann Aufgaben mit Klammern richtig berechnen.", input: "INPUT Rechnen mit Klammern", ab: "AB Rechnen mit Klammern" },
+  { name: "Ich kann mit den Rechengesetzen vorteilhaft rechnen.", input: "INPUT Rechengesetze", ab: "AB Rechengesetze" },
+  { name: "Ich kann schriftlich addieren.", input: "INPUT Schriftliche Addition", ab: "AB Schriftliche Addition", app: true },
+  { name: "Ich kann schriftlich subtrahieren.", input: "INPUT Schriftliche Subtraktion", ab: "AB Schriftliche Subtraktion", app: true },
+  { name: "Ich kann Sachaufgaben lösen.", input: "", ab: "Vermischte Übungen" }
+];
+const RULES = [
+  "Stellenwerttafel: Von rechts nach links stehen Einer (E), Zehner (Z), Hunderter (H), Tausender (T), Zehntausender (ZT), Hunderttausender (HT). Ein leeres Feld zwischen zwei Ziffern ist eine 0.",
+  "Addition: 1. Summand + 2. Summand = Wert der Summe. Subtraktion: Minuend − Subtrahend = Differenz.",
+  "Klammern rechnest du zuerst. Sonst rechnest du von links nach rechts.",
+  "Bei Plusaufgaben darfst du tauschen und Klammern setzen. Suche Zahlen, die zusammen eine glatte Zahl (10, 100, …) ergeben, und rechne sie zuerst.",
+  "Schriftlich addieren: Einer unter Einer schreiben, rechts beginnen. Ist eine Spalte größer als 9, kommt der Übertrag in die nächste Spalte.",
+  "Schriftlich subtrahieren: Einer unter Einer schreiben, rechts beginnen, von unten nach oben ergänzen. Geht es nicht, bis zur nächsten 10 rechnen und 1 als Übertrag in die nächste Spalte schreiben.",
+  "Sachaufgaben: Lies genau. Kommt etwas dazu, rechnest du plus. Geht etwas weg, rechnest du minus. Schreibe einen Antwortsatz."
+];
+
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const P = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const NAMES = ["Lena", "Ali", "Emre", "Sophie", "Noah", "Elif", "Ben", "Lara", "Yusuf", "Hannah", "Can", "Amira", "Luca", "Zeynep", "Finn", "Leonie", "Jonas", "Ayla", "Mats", "Nele", "Deniz", "Paul", "Sara", "Milan", "Ronja", "Ilyas", "Emma"];
+let nameBag = [];
+const NM = () => { if (!nameBag.length) nameBag = SH(NAMES); return nameBag.pop(); };
+const Z = (len) => R(10 ** (len - 1), 10 ** len - 1);
+const until = (gen, ok) => { for (let i = 0; i < 5000; i++) { const v = gen(); if (ok(v)) return v; } throw new Error("keine Aufgabe"); };
+const N = (v, unit = "") => ({ t: "num", v, unit });
+const SEL = (v, opts) => ({ t: "sel", v, opts });
+const BEGRIFFE = ["1. Summand", "2. Summand", "Wert der Summe", "Minuend", "Subtrahend", "Differenz"];
+const swt = (cols, rows) => `<table class="swt"><tr><th></th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${rows.map((r, i) => `<tr><td class="lbl">${"ab"[i]})</td>${r.map((d) => `<td>${d}</td>`).join("")}</tr>`).join("")}</table>`;
+const carryCount = (C) => C.cols.filter((x) => x.nc > 0).length;
+const howAdd = (nums) => { const C = calcAdd(nums); return C.cols.map((x, i) => `${NAME[x.c]}: ${x.parts.join(" + ")}${x.cin ? " + " + x.cin : ""} = ${x.s}${i === C.cols.length - 1 ? "" : x.nc ? ", Übertrag " + x.nc : ""}`).join(" · "); };
+const howSub = (nums) => calcSub(nums).cols.filter((x) => !x.lead0).map((x) => `${NAME[x.c]}: ${x.b} + ${x.d} = ${x.target}${x.k ? ", Übertrag " + x.k : ""}`).join(" · ");
+const gridSol = (nums, sign) => { const isAdd = sign === "+", C = isAdd ? calcAdd(nums) : calcSub(nums), n = C.n, res = {}, car = {};
+  C.cols.forEach((x, i) => { res[x.c] = x.lead0 ? "" : x.d; if (x.nc && (i < C.cols.length - 1)) car[x.c + 1] = x.nc; else if (x.nc) res[x.c + 1] = x.nc; });
+  return `<div class="gwrap">${G(nums, sign, { n, line: true, res, car, dbl: true })}</div>`; };
+
+function makeTasks() {
+  nameBag = [];
+  const T = [], RG = LEVEL === "R";
+  /* 1 Stellen ablesen */
+  { const len = RG ? 6 : 4, z = until(() => Z(len), (v) => new Set(String(v)).size >= len - 1), s = String(z);
+    const c1 = RG ? 3 : 2, c2 = RG ? 4 : 3, d = (c) => +s[s.length - 1 - c];
+    T.push({ tz: 0, title: "Stellen ablesen", lead: `Schau dir die Zahl <b>${fz(z)}</b> an.`,
+      items: [{ q: TXT(`Ziffer bei den ${NAME[c1]}n:`), a: N(d(c1)) }, { q: TXT(`Ziffer bei den ${NAME[c2]}n:`), a: N(d(c2)) }],
+      tips: ["Zähle von rechts: Einer, Zehner, Hunderter, Tausender, Zehntausender, Hunderttausender.", `Schreibe die Zahl in eine Stellenwerttafel: ${swt(PVN.slice(0, len).reverse(), [s.split("")])}`],
+      sol: [[`Stellenwerttafel`, swt(PVN.slice(0, len).reverse(), [s.split("")])], [`${NAME[c1]}`, `${d(c1)}`], [`${NAME[c2]}`, `${d(c2)}`]] }); }
+  /* 2 Zahl aus der Stellenwerttafel */
+  { const len = RG ? 6 : 4, cols = PVN.slice(0, len).reverse();
+    const mk = () => until(() => { const a = String(Z(len)).split(""); a[R(1, len - 2)] = "0"; if (RG) a[R(1, len - 2)] = "0"; return a; }, (a) => a.filter((x) => x === "0").length >= 1);
+    const r1 = mk(), r2 = mk(), show = (r) => r.map((d) => (d === "0" ? "" : d));
+    T.push({ tz: 0, title: "Zahl aus der Stellenwerttafel", lead: "Schreibe die Zahlen aus der Stellenwerttafel auf.",
+      story: swt(cols, [show(r1), show(r2)]),
+      items: [{ q: TXT("Zahl:"), a: N(+r1.join("")) }, { q: TXT("Zahl:"), a: N(+r2.join("")) }],
+      tips: ["Ein leeres Feld zwischen zwei Ziffern bedeutet: Hier steht eine <b>0</b>.", `Bei a) fängt die Zahl mit ${r1[0]} an und hat ${len} Stellen.`],
+      sol: [["a) leere Felder sind Nullen", fz(+r1.join(""))], ["b) leere Felder sind Nullen", fz(+r2.join(""))]] }); }
+  /* 3 Fachbegriffe */
+  { const a = Z(RG ? 3 : 2) + 100, b = Z(2), m = Z(3) + 200, s = Z(2), ia = R(0, 2), is = R(3, 5);
+    const addV = [a, b, a + b], subV = [m, s, m - s];
+    T.push({ tz: 1, title: "Fachbegriffe", lead: "Wie heißt die Zahl? Wähle den richtigen Fachbegriff.",
+      story: `a) ${a} + ${b} = ${a + b}<br>b) ${m} − ${s} = ${m - s}`,
+      items: [{ q: TXT(`Die Zahl ${addV[ia]} ist der/die/das`), a: SEL(BEGRIFFE[ia], BEGRIFFE) }, { q: TXT(`Die Zahl ${subV[is - 3]} ist der/die/das`), a: SEL(BEGRIFFE[is], BEGRIFFE) }],
+      tips: ["Plus: <b>1. Summand + 2. Summand = Wert der Summe</b>.", "Minus: <b>Minuend − Subtrahend = Differenz</b>."],
+      sol: [["Addition", `${a} (1. Summand) + ${b} (2. Summand) = ${a + b} (Wert der Summe)`], ["Subtraktion", `${m} (Minuend) − ${s} (Subtrahend) = ${m - s} (Differenz)`]] }); }
+  /* 4 Text als Rechenterm */
+  { const m = Z(3), s = until(() => Z(2), (v) => v < m - 10), a1 = Z(2), sum = a1 + Z(2) + (RG ? 0 : 0), b1 = Z(RG ? 3 : 2), b2 = Z(2);
+    const itB = RG ? { q: TXT(`Der 1. Summand ist ${a1}, der Wert der Summe ist ${sum}. 2. Summand:`), a: N(sum - a1) }
+      : { q: TXT(`Der 1. Summand ist ${b1}, der 2. Summand ist ${b2}. Wert der Summe:`), a: N(b1 + b2) };
+    T.push({ tz: 1, title: "Text als Rechenterm", lead: "Schreibe den Text im Heft als Rechenterm und berechne den fehlenden Wert.",
+      items: [{ q: TXT(`Der Minuend ist ${m}, der Subtrahend ist ${s}. Differenz:`), a: N(m - s) }, itB],
+      tips: ["Minuend − Subtrahend = Differenz. 1. Summand + 2. Summand = Wert der Summe.", `a) ${m} − ${s} = ?`, RG ? `b) ${a1} + ? = ${sum}. Rechne ${sum} − ${a1}.` : `b) ${b1} + ${b2} = ?`],
+      sol: [["a)", `${m} − ${s} = ${m - s}`], ["b)", RG ? `${a1} + ? = ${sum}, also ${sum} − ${a1} = ${sum - a1}` : `${b1} + ${b2} = ${b1 + b2}`]] }); }
+  /* 5 Klammern zuerst */
+  { const b = R(11, 39), c = R(11, 29), a = until(() => R(60, 99), (v) => v > b + c);
+    const p = R(10, 60), q = R(20, 60), r = until(() => R(5, 40), (v) => v < q);
+    const it2 = RG ? (() => { const x = R(20, 70), y = R(10, 40), u = R(20, 45), w = until(() => R(5, 19), (v) => v < u); return { q: M(`${x} + ${y} − (${u} − ${w}) ${E}`), a: N(x + y - (u - w)), s: [`zuerst die Klammer: ${u} − ${w} = ${u - w}`, `${x} + ${y} − ${u - w} = ${x + y - (u - w)}`] }; })()
+      : { q: M(`${p} + (${q} − ${r}) ${E}`), a: N(p + q - r), s: [`zuerst die Klammer: ${q} − ${r} = ${q - r}`, `${p} + ${q - r} = ${p + q - r}`] };
+    T.push({ tz: 2, title: "Klammern zuerst", lead: "Berechne. Denk an die Klammerregel.",
+      items: [{ q: M(`${a} − (${b} + ${c}) ${E}`), a: N(a - b - c) }, { q: it2.q, a: it2.a }],
+      tips: ["Was in der <b>Klammer</b> steht, rechnest du <b>zuerst</b>.", `a) Zuerst ${b} + ${c} = ${b + c}. Dann ${a} − ${b + c}.`],
+      sol: [["a) zuerst die Klammer", `${b} + ${c} = ${b + c}`], ["a) dann", `${a} − ${b + c} = ${a - b - c}`], ["b) " + it2.s[0], it2.s[1]]] }); }
+  /* 6 Mit und ohne Klammer / Klammern setzen */
+  if (!RG) {
+    const a = R(60, 99), b = R(20, 39), c = until(() => R(5, 15), (v) => v < b);
+    T.push({ tz: 2, title: "Mit und ohne Klammer", lead: "Berechne beide Aufgaben. Vergleiche.",
+      items: [{ q: M(`${a} − ${b} − ${c} ${E}`), a: N(a - b - c) }, { q: M(`${a} − (${b} − ${c}) ${E}`), a: N(a - (b - c)) }],
+      tips: ["Ohne Klammer rechnest du von <b>links nach rechts</b>.", `Mit Klammer zuerst ${b} − ${c} = ${b - c}.`],
+      sol: [["a) von links nach rechts", `${a} − ${b} = ${a - b}, dann ${a - b} − ${c} = ${a - b - c}`], ["b) zuerst die Klammer", `${b} − ${c} = ${b - c}, dann ${a} − ${b - c} = ${a - b + c}`]] });
+  } else {
+    const mk = () => until(() => { const a = R(60, 99), b = R(20, 45), c = R(10, 25), d = R(3, 12); return [a, b, c, d]; }, ([a, b, c, d]) => b > c && a - b - c - d > 0 && c > d);
+    const opts = ([a, b, c, d]) => [[`${a} − (${b} − ${c}) + ${d}`, a - b + c + d], [`${a} − ${b} − (${c} + ${d})`, a - b - c - d], [`${a} − (${b} − ${c} + ${d})`, a - b + c - d]];
+    const v1 = mk(), o1 = opts(v1), k1 = R(0, 2), v2 = until(mk, (v) => v[0] !== v1[0]), o2 = opts(v2), k2 = until(() => R(0, 2), (k) => k !== k1);
+    const [a, b, c, d] = v1, [e, f, g, h] = v2;
+    T.push({ tz: 2, title: "Klammern setzen", lead: "Wo müssen die Klammern stehen, damit das Ergebnis stimmt? Wähle aus.",
+      story: `a) ${a} − ${b} − ${c} + ${d} = <b>${o1[k1][1]}</b><br>b) ${e} − ${f} − ${g} + ${h} = <b>${o2[k2][1]}</b>`,
+      items: [{ q: TXT("So stimmt es:"), a: SEL(o1[k1][0], o1.map((o) => o[0])) }, { q: TXT("So stimmt es:"), a: SEL(o2[k2][0], o2.map((o) => o[0])) }],
+      tips: ["Rechne jede Möglichkeit im Heft aus: Klammer zuerst, dann von links nach rechts.", `a) ${o1.map((o) => `${o[0]} = ${o[1]}`).join("<br>")}`],
+      sol: [["a)", `${o1[k1][0]} = ${o1[k1][1]}`], ["b)", `${o2[k2][0]} = ${o2[k2][1]}`]] });
+  }
+  /* 7 Vorteilhaft: welche Zahlen zuerst? */
+  { const y = until(() => R(11, 47), (v) => v % 10 !== 0), z = (10 - (y % 10)) % 10 + 10 * R(0, 2), x = until(() => R(21, 69), (v) => (v + y) % 10 !== 0 && (v + z) % 10 !== 0);
+    const zz = z || 10, pairs = [`${y} + ${zz}`, `${x} + ${y}`, `${x} + ${zz}`];
+    T.push({ tz: 3, title: "Vorteilhaft rechnen", lead: `Rechne geschickt: <b>${x} + ${y} + ${zz}</b>`,
+      items: [{ q: TXT("Welche Zahlen rechnest du zuerst zusammen?"), a: SEL(pairs[0], SH(pairs)) }, { q: M(`${x} + ${y} + ${zz} ${E}`), a: N(x + y + zz) }],
+      tips: ["Suche zwei Zahlen, deren <b>Einer zusammen 10</b> ergeben.", `${y} + ${zz} = ${y + zz}. Das ist eine glatte Zahl.`],
+      sol: [["a) zusammen eine glatte Zahl", `${y} + ${zz} = ${y + zz}`], ["b) dann", `${x} + ${y + zz} = ${x + y + zz}`]] }); }
+  /* 8 Vorteilhaft: mehrere Zahlen */
+  { const mkPair = (lo, hi, to) => { const a = R(lo, hi); return [a, to - a]; };
+    let nums, sumTxt;
+    if (RG) { const [a, b] = mkPair(110, 380, 100 * R(4, 5)), [c, d] = mkPair(12, 38, 50), e = R(11, 29); nums = SH([a, c, b, d, e]); sumTxt = `(${a} + ${b}) + (${c} + ${d}) + ${e} = ${a + b} + ${c + d} + ${e}`; }
+    else { const [a, b] = mkPair(12, 38, 100), [c, d] = mkPair(41, 69, 100); nums = [a, c, d, b]; sumTxt = `(${a} + ${b}) + (${c} + ${d}) = ${a + b} + ${c + d}`; }
+    const tot = nums.reduce((s, v) => s + v, 0);
+    const [p, q] = mkPair(3, 9, 30), w = R(11, 29);
+    T.push({ tz: 3, title: "Geschickt zusammenfassen", lead: "Vertausche und fasse geschickt zusammen.",
+      items: [{ q: M(`${nums.join(" + ")} ${E}`), a: N(tot) }, { q: M(`${p} + ${w} + ${q} ${E}`), a: N(p + q + w) }],
+      tips: ["Bei Plus darfst du die Zahlen <b>tauschen</b>. Suche Paare, die eine glatte Zahl ergeben.", `a) ${sumTxt}`, `b) ${p} + ${q} = ${p + q}`],
+      sol: [["a) Paare bilden", `${sumTxt} = ${tot}`], ["b) tauschen", `${p} + ${q} + ${w} = ${p + q} + ${w} = ${p + q + w}`]] }); }
+  /* 9 Schriftlich addieren */
+  { const pa = RG ? () => [Z(4), Z(3), Z(4)] : () => [Z(R(3, 4)), Z(3)], pb = RG ? () => [Z(5), Z(3), Z(4)] : () => [Z(3), Z(2), Z(3)];
+    const A1 = until(pa, (v) => carryCount(calcAdd(v)) >= 2), A2 = until(pb, (v) => carryCount(calcAdd(v)) >= 2);
+    const s1 = A1.reduce((s, v) => s + v, 0), s2 = A2.reduce((s, v) => s + v, 0);
+    T.push({ tz: 4, title: "Schriftlich addieren", lead: "Rechne schriftlich im Heft. Schreibe stellengerecht untereinander.",
+      items: [{ q: M(`${A1.map(fz).join(" + ")} ${E}`), a: N(s1) }, { q: M(`${A2.map(fz).join(" + ")} ${E}`), a: N(s2) }],
+      tips: ["Einer unter Einer! Beginne rechts und denk an den Übertrag.", `a) ${howAdd(A1)}`, `b) ${howAdd(A2)}`],
+      sol: [["a)", gridSol(A1, "+")], ["b)", gridSol(A2, "+")]] }); }
+  /* 10 Schriftlich subtrahieren */
+  { const zero = (len) => { const a = String(Z(len)).split(""); a[R(1, len - 2)] = "0"; return +a.join(""); };
+    const pa = RG ? () => [zero(4), Z(3)] : () => [Z(3), Z(R(2, 3))], pb = RG ? () => [Z(4), Z(3), Z(3)] : () => [Z(4), Z(3)];
+    const ok = (v) => { const C = calcSub(v); return C.result > 0 && carryCount(C) >= 1; };
+    const S1 = until(pa, ok), S2 = until(pb, (v) => ok(v) && calcSub(v).result > 99);
+    const d1 = calcSub(S1).result, d2 = calcSub(S2).result;
+    T.push({ tz: 5, title: "Schriftlich subtrahieren", lead: "Rechne schriftlich im Heft. Schreibe stellengerecht untereinander.",
+      items: [{ q: M(`${S1.map(fz).join(" − ")} ${E}`), a: N(d1) }, { q: M(`${S2.map(fz).join(" − ")} ${E}`), a: N(d2) }],
+      tips: ["Einer unter Einer! Beginne rechts und ergänze von unten nach oben.", `a) ${howSub(S1)}`, `b) ${howSub(S2)}`],
+      sol: [["a)", gridSol(S1, "−")], ["b)", gridSol(S2, "−")]] }); }
+  /* 11 Sachaufgabe Plus */
+  if (!RG) {
+    const nm = NM(), d1 = R(320, 780), d2 = R(250, 690);
+    T.push({ tz: 6, title: "Die Urlaubsfahrt", lead: "Lies genau. Rechne im Heft.",
+      story: `Familie ${nm === "Ben" ? "Berg" : "Wolf"} fährt in den Urlaub. Am ersten Tag fährt sie ${d1} km, am zweiten Tag ${d2} km.<br><b>Wie weit ist das Urlaubsziel entfernt?</b>`,
+      items: [{ q: TXT("Entfernung:"), a: N(d1 + d2, "km") }],
+      tips: ["Die beiden Strecken kommen zusammen: Rechne <b>plus</b>.", `${d1} + ${d2} = ?`],
+      sol: [["beide Tage zusammen", `${d1} + ${d2} = ${d1 + d2}`], ["Antwort", `Das Urlaubsziel ist ${d1 + d2} km entfernt.`]] });
+  } else {
+    const t = [R(1050, 1990), R(1200, 2900), R(450, 980), R(3100, 6900)], lab = ["Säugetiere", "Vögel", "Lurche", "Fische"];
+    const sum3 = t[0] + t[1] + t[2], all = sum3 + t[3];
+    T.push({ tz: 6, title: "Tiere im Zoo", lead: "Lies genau. Rechne schriftlich im Heft.",
+      story: `In einem Zoo leben ${fz(t[0])} Säugetiere, ${fz(t[1])} Vögel, ${t[2]} Lurche und ${fz(t[3])} Fische.<br>a) <b>Wie viele Säugetiere, Vögel und Lurche sind es zusammen?</b><br>b) <b>Wie viele Tiere leben insgesamt im Zoo?</b>`,
+      items: [{ q: TXT("Ergebnis:"), a: N(sum3, "Tiere") }, { q: TXT("Ergebnis:"), a: N(all, "Tiere") }],
+      tips: ["Alle Tiere kommen zusammen: Rechne <b>plus</b>, schriftlich untereinander.", `a) ${t.slice(0, 3).map(fz).join(" + ")} = ?`, `b) Nimm dein Ergebnis aus a) und rechne + ${fz(t[3])}.`],
+      sol: [["a)", `${t.slice(0, 3).map(fz).join(" + ")} = ${fz(sum3)}`], ["b)", `${fz(sum3)} + ${fz(t[3])} = ${fz(all)}`], ["Antwort", `Im Zoo leben insgesamt ${fz(all)} Tiere.`]] });
+  }
+  /* 12 Sachaufgabe Minus */
+  if (!RG) {
+    const a = R(105, 149), b = R(95, 139), pay = (Math.floor((a + b) / 50) + 1) * 50;
+    T.push({ tz: 6, title: "Der Klassenausflug", lead: "Lies genau. Rechne im Heft.",
+      story: `Die Klasse 5 macht einen Ausflug. Der Eintritt kostet ${a} €, der Bus kostet ${b} €.<br>a) <b>Wie viel kostet der Ausflug zusammen?</b><br>b) Die Lehrerin bezahlt mit ${pay} €. <b>Wie viel Wechselgeld bekommt sie?</b>`,
+      items: [{ q: TXT("Ergebnis:"), a: N(a + b, "€") }, { q: TXT("Ergebnis:"), a: N(pay - a - b, "€") }],
+      tips: ["a) Beides zusammen: <b>plus</b>. b) Vom bezahlten Geld geht der Preis weg: <b>minus</b>.", `a) ${a} + ${b} = ?`, `b) ${pay} − ${a + b} = ?`],
+      sol: [["a) zusammen", `${a} + ${b} = ${a + b}`], ["b) Wechselgeld", `${pay} − ${a + b} = ${pay - a - b}`], ["Antwort", `Der Ausflug kostet ${a + b} €. Die Lehrerin bekommt ${pay - a - b} € zurück.`]] });
+  } else {
+    const st = R(180, 260), o1 = R(60, 130), i1 = R(80, 180), i2 = R(40, 90), o2 = R(90, 150);
+    const n1 = st - o1 + i1, n2 = n1 + i2 - o2;
+    T.push({ tz: 6, title: "Im Zug", lead: "Lies genau. Rechne Schritt für Schritt im Heft.",
+      story: `Im Zug sitzen ${st} Fahrgäste. An der ersten Station steigen ${o1} aus und ${i1} ein. An der zweiten Station steigen ${i2} ein und ${o2} aus.<br>a) <b>Wie viele Fahrgäste sind nach der ersten Station im Zug?</b><br>b) <b>Wie viele sind es nach der zweiten Station?</b>`,
+      items: [{ q: TXT("Ergebnis:"), a: N(n1, "Fahrgäste") }, { q: TXT("Ergebnis:"), a: N(n2, "Fahrgäste") }],
+      tips: ["Aussteigen heißt <b>minus</b>, einsteigen heißt <b>plus</b>.", `a) ${st} − ${o1} + ${i1} = ?`, `b) ${n1} + ${i2} − ${o2} = ?`],
+      sol: [["a) erste Station", `${st} − ${o1} + ${i1} = ${n1}`], ["b) zweite Station", `${n1} + ${i2} − ${o2} = ${n2}`], ["Antwort", `Nach der zweiten Station sind ${n2} Fahrgäste im Zug.`]] });
+  }
+  /* 13 Fehler finden (nur Regelstandard) */
+  if (RG) {
+    const wrongCarry = (nums) => { const [top, ...subs] = nums, L = String(top).length, res = {}; let v = "";
+      for (let c = 0; c < L; c++) { const b = subs.map((x) => dig(x, c) ?? 0).reduce((s, x) => s + x, 0), t = dig(top, c); const d = b <= t ? t - b : t + 10 - b; res[c] = d; v = d + v; } return { res, v: +v }; };
+    const wrongFlip = (nums) => { const [top, sub] = nums, L = String(top).length, res = {}; let v = "";
+      for (let c = 0; c < L; c++) { const d = Math.abs(dig(top, c) - (dig(sub, c) ?? 0)); res[c] = d; v = d + v; } return { res, v: +v }; };
+    const A = until(() => [Z(4), Z(3)], (v) => carryCount(calcSub(v)) >= 2 && wrongCarry(v).v !== calcSub(v).result);
+    const B = until(() => [Z(3), Z(3)], (v) => v[0] > v[1] + 99 && carryCount(calcSub(v)) >= 1 && wrongFlip(v).v !== calcSub(v).result);
+    const wa = wrongCarry(A), wb = wrongFlip(B), n1 = NM(), n2 = NM();
+    const show = (nums, w) => `<span class="gwrap">${G(nums, "−", { n: String(nums[0]).length, line: true, res: w.res, dbl: true })}</span>`;
+    T.push({ tz: 5, title: "Fehler finden", lead: "In jeder Rechnung steckt ein Fehler. Rechne richtig und trage das richtige Ergebnis ein.",
+      story: `<div class="fehler"><div>a) So rechnet ${n1}:<br>${show(A, wa)}</div><div>b) So rechnet ${n2}:<br>${show(B, wb)}</div></div>`,
+      items: [{ q: TXT(`Richtig: ${fz(A[0])} − ${A[1]} =`), a: N(calcSub(A).result) }, { q: TXT(`Richtig: ${B[0]} − ${B[1]} =`), a: N(calcSub(B).result) }],
+      tips: [`a) ${n1} hat etwas vergessen. Schau in die Zeile über dem Strich.`, `b) ${n2} hat bei jeder Spalte einfach die kleinere von der größeren Ziffer abgezogen. Ergänze immer <b>von unten nach oben</b>.`],
+      sol: [[`a) ${n1} hat den Übertrag vergessen`, gridSol(A, "−")], [`b) ${n2} hat oben und unten vertauscht`, gridSol(B, "−")]] });
+  }
+  return T;
+}
+
+let TASKS = makeTasks();
+// Ungefährer Notenschlüssel (wie im Gelingensnachweis Mathe 7)
+const BANDS = [
+  { n: 1, g: "sehr gut", min: 85 },
+  { n: 2, g: "gut", min: 69 },
+  { n: 3, g: "befriedigend", min: 53 },
+  { n: 4, g: "ausreichend", min: 37.5 },
+  { n: 5, g: "mangelhaft", min: 19 },
+  { n: 6, g: "ungenügend", min: 0 }
+];
+const PER_ITEM = 2;
+const NEXT_HINT = /Mindest/.test(document.title) ? "Probiere jetzt den Gelingensnachweis im Regelstandard." : "Probiere zur Übung noch Aufgaben aus dem Expertenstandard.";
+const newSt = () => TASKS.map(() => ({ tips: 0, tries: 0, solShown: false, solved: false, vals: {}, pts: null, first: null, pend: {}, kzTry: {}, cap: 2 }));
+const S = { cur: -1, name: "", st: newSt(), end: 0, timerId: null, timeUp: false };
+const stage = document.getElementById("stage"), prog = document.getElementById("progress"), ctr = document.getElementById("controls");
+const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const num = (s) => { s = String(s || "").trim().replace(/[\s\u202F]+/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."); return s === "" || isNaN(+s) ? null : +s; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const maxOf = (i) => TASKS[i].items.length * PER_ITEM;
+const ptsOf = (i) => (S.st[i].pts ? sum(S.st[i].pts) : 0);
+const MAX = TASKS.reduce((s, t) => s + t.items.length * PER_ITEM, 0);
+const fmtPct = (p) => String(Math.round(p * 10) / 10).replace(".", ",");
+
+function startTimer() {
+  S.end = Date.now() + MIN * 60 * 1000;
+  document.getElementById("timer").hidden = false;
+  const tick = () => {
+    const left = Math.max(0, S.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    document.getElementById("clock").textContent = `${m}:${String(s).padStart(2, "0")}`;
+    document.getElementById("timer").classList.toggle("low", left < 3 * 60000);
+    if (left === 0 && !S.timeUp) { S.timeUp = true; clearInterval(S.timerId); if (S.cur >= 0 && S.cur < TASKS.length) render(); }
+  };
+  tick(); S.timerId = setInterval(tick, 1000);
+}
+
+function renderStart() {
+  prog.hidden = true; ctr.hidden = true;
+  stage.innerHTML = `
+    <p class="eyebrow">Selbstständige Überprüfung · ca. ${MIN} Minuten</p>
+    <h2>Kannst du addieren und subtrahieren?</h2>
+    <p class="lead">Hier prüfst du selbst, ob du die Teilziele des Materialpakets „Rechnen“ schon sicher kannst. Es gibt ${TASKS.length} Aufgaben und insgesamt <b>${MAX} Punkte</b>.</p>
+    <ol class="rules">
+      <li>Lege dein <b>Heft</b> und einen <b>Stift</b> bereit. Rechne jede Aufgabe zuerst im Heft.</li>
+      <li>Trage dein Ergebnis in die Kästchen ein. Bei manchen Aufgaben <b>wählst du die richtige Antwort aus</b>.</li>
+      <li>Drücke <b>„Prüfen“</b>. <b>Gezählt wird nur dein erstes Prüfen.</b> Jede Teilaufgabe gibt bis zu 2 Punkte:
+        richtig = 2 Punkte, falsch = 0 Punkte.</li>
+      <li>Danach darfst du weiter üben: nochmal rechnen, <b>Tipps</b> ansehen, Lösung ansehen. Ein Tipp <b>vor</b> dem ersten Prüfen kostet Punkte (dann höchstens 1 Punkt pro Teilaufgabe).</li>
+      <li>🎲 <b>Jedes Mal neue Aufgaben:</b> Bei jedem Start bekommst du andere Zahlen und Namen. Du kannst den Gelingensnachweis also so oft machen, wie du willst, und dich immer wieder überprüfen.</li>
+      <li>Am Ende siehst du deine Punkte, eine <b>ungefähre Note</b> und ob du <b>bestanden</b> hättest (ab Note 4). Du siehst auch, was richtig und was falsch war. <b>Zeige die Auswertung deiner Lehrkraft.</b></li>
+    </ol>
+    <div class="legend">
+      <span style="--c:var(--good)">volle Punkte</span>
+      <span style="--c:var(--fill)">Teilpunkte</span>
+      <span style="--c:var(--bad-bg);--b:var(--bad)">0 Punkte</span>
+    </div>
+    <label class="name">Dein Name <input id="nm" autocomplete="off" placeholder="Vorname" value="${esc(S.name)}"></label>
+    <button class="btn go" id="go" type="button">Los geht's (die Zeit läuft)</button>`;
+  document.getElementById("go").onclick = () => { S.name = document.getElementById("nm").value.trim(); startTimer(); go(0); };
+}
+
+function ansHTML(a, key, v) {
+  const val = (k) => esc(v[key + k] ?? "");
+  if (a.t === "sel") return `<select class="box sel" data-k="${key}v" aria-label="Antwort auswählen"><option value="">– wählen –</option>${a.opts.map((o) => `<option${v[key + "v"] === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  if (a.t === "num") return `<input class="box wide" inputmode="numeric" data-k="${key}v" value="${val("v")}" aria-label="Ergebnis"> <span class="unit">${a.unit || ""}</span>`;
+  return `<span class="ans"><input class="box n" inputmode="numeric" data-k="${key}n" value="${val("n")}" aria-label="Zähler"><span class="barline"></span><input class="box d" inputmode="numeric" data-k="${key}d" value="${val("d")}" aria-label="Nenner"></span>${a.unit ? ` <span class="unit">${a.unit}</span>` : ""}${a.after ? ` <span class="math">${a.after}</span>` : ""}`;
+}
+
+function dotClass(i) {
+  const st = S.st[i];
+  if (st.pts === null) return st.solShown ? "sol" : "";
+  const p = ptsOf(i);
+  return p === maxOf(i) ? "ok1" : p > 0 ? "help" : "sol";
+}
+
+function renderProgress() {
+  prog.hidden = false;
+  prog.innerHTML = TASKS.map((t, i) => `<button type="button" data-i="${i}" class="${dotClass(i)}" ${i === S.cur ? 'aria-current="step"' : ""} aria-label="Aufgabe ${i + 1}">${i + 1}</button>`).join("")
+    + `<button type="button" data-i="${TASKS.length}" ${S.cur === TASKS.length ? 'aria-current="step"' : ""} aria-label="Auswertung" style="width:auto;padding:0 10px;border-radius:16px">Auswertung</button>`;
+  prog.querySelectorAll("button").forEach((b) => b.onclick = () => go(+b.dataset.i));
+}
+
+function render() {
+  if (S.cur === TASKS.length) return renderEnd();
+  const t = TASKS[S.cur], st = S.st[S.cur], locked = st.solved || st.solShown;
+  renderProgress(); ctr.hidden = false;
+  prevB.disabled = S.cur === 0;
+  nextB.textContent = S.cur === TASKS.length - 1 ? "Zur Auswertung" : "Weiter";
+  const letters = "abc";
+  stage.innerHTML = `
+    ${S.timeUp ? `<div class="timeup">⏰ Die ${MIN} Minuten sind um. Mach diese Aufgabe fertig und geh dann zur Auswertung.</div>` : ""}
+    <p class="eyebrow">Aufgabe ${S.cur + 1} von ${TASKS.length} · ${TZ[t.tz].rep ? "Wiederholung" : "Teilziel " + (t.tz + 1)} · ${maxOf(S.cur)} Punkte</p>
+    <h2>${t.title}</h2>
+    <p class="lead">${t.lead}</p>
+    ${t.story ? `<div class="story">${t.story}</div>` : ""}
+    <div class="items">
+      ${itemsHTML(t, st)}
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="chk" type="button" ${locked ? "disabled" : ""}>${st.pts === null ? "Prüfen" : "Nochmal prüfen"}</button>
+      <button class="link" id="tip" type="button" ${locked || st.tips >= t.tips.length ? "disabled" : ""}>${st.tips >= t.tips.length ? "Alle Tipps angezeigt" : `Tipp ${st.tips + 1} anzeigen`}</button>
+      ${!locked && (st.tips >= t.tips.length || st.tries >= 2) ? `<button class="link" id="showsol" type="button">Lösung ansehen</button>` : ""}
+    </div>
+    ${st.pts === null && !locked ? `<p class="cap">Gezählt wird dein erstes Prüfen.${st.tips > 0 ? " Du hast schon einen Tipp genommen: höchstens 1 Punkt pro Teilaufgabe." : ""}</p>` : ""}
+    <div id="fb">${st.pts !== null && !locked ? `<div class="fb pts">Deine Punkte für diese Aufgabe: <b>${ptsOf(S.cur)} von ${maxOf(S.cur)}</b>. Jetzt kannst du in Ruhe weiter üben.</div>` : ""}</div>
+    <div class="tips">${t.tips.slice(0, st.tips).map((h, k) => `<div class="hint">💡 <b>Tipp ${k + 1}:</b> ${h}</div>`).join("")}</div>
+    ${st.solShown ? solHTML(t) : ""}`;
+  stage.querySelectorAll("input, select").forEach((inp) => {
+    if (locked) inp.disabled = true;
+    inp.oninput = inp.onchange = () => { st.vals[inp.dataset.k] = inp.value; };
+    inp.onkeydown = (e) => { if (e.key === "Enter") check(); };
+  });
+  stage.querySelectorAll(".item.kz.done input").forEach((inp) => { inp.disabled = true; });
+  if (locked) { if (st.solved) { markItems(true); const ko = {}; Object.keys(st.pend).forEach((j) => { ko[j] = "ok"; }); markKz(ko); } showDone(); }
+  document.getElementById("chk").onclick = check;
+  document.getElementById("tip").onclick = () => { st.tips++; render(); const h = stage.querySelectorAll(".hint"); h[h.length - 1]?.classList.add("pop"); };
+  const ss = document.getElementById("showsol");
+  if (ss) ss.onclick = () => {
+    if (st.pts === null) { st.pts = t.items.map(() => 0); st.first = t.items.map(() => null); }
+    st.solShown = true; render();
+  };
+  if (!locked) stage.querySelector("input")?.focus({ preventScroll: true });
+}
+
+// Teilantworten mit cont:true stehen in derselben Zeile wie die vorige (z. B. erst ungekürzt, dann gekürzt)
+function rowsOf(t) {
+  const rows = [];
+  t.items.forEach((it, j) => { if (it.cont && rows.length) rows[rows.length - 1].push(j); else rows.push([j]); });
+  return rows;
+}
+function itemsHTML(t, st) {
+  const rows = rowsOf(t), letters = "abc";
+  return rows.map((r, ri) => `<div class="item${r.some((j) => t.items[j].cap) ? " hascap" : ""}" id="row${ri}">${rows.length > 1 ? `<span class="lbl">${letters[ri]})</span>` : ""}${r.map((j, k) => {
+    const it = t.items[j];
+    return (k ? ` <span class="math"><span class="op">${it.sep || "="}</span></span> ` : `${it.q} `)
+      + `<span class="aw" id="it${j}">${ansHTML(it.a, "i" + j, st.vals)}${it.cap ? `<span class="awcap">${it.cap}</span>` : ""}</span>`;
+  }).join("")}</div>${r.filter((j) => st.pend[j]).map((j) => kzHTML(t, st, j)).join("")}`).join("");
+}
+// Kürz-Zeile: das eigene, noch nicht vollständig gekürzte Ergebnis wird übernommen und weiter gekürzt
+// Es können mehrere Kürz-Zeilen nacheinander entstehen, bis vollständig gekürzt ist.
+function kzHTML(t, st, j) {
+  const steps = st.pend[j], u = t.items[j].a.unit, last = steps.length - 1;
+  return steps.map((pv, s) => `<div class="item kz${s < last ? " done" : ""}" id="kzrow${j}_${s}"><span class="kzt">✂️ Kürze weiter:</span> <span class="math">${F(pv.n, pv.d)} <span class="op">=</span></span> <span class="aw" id="kw${j}_${s}">${ansHTML({ t: "frac", unit: u }, `k${j}_${s}`, st.vals)}</span></div>`).join("");
+}
+
+function solHTML(t) {
+  return `<div class="sol"><h3>So geht's, Schritt für Schritt</h3><ol class="steps">${t.sol.map((s, k) => `<li style="--k:${k}"><span class="num">${k + 1}</span><span class="txt">${s[0]}</span>${s[1].startsWith("<span class=\"math") ? s[1] : `<span>${s[1]}</span>`}</li>`).join("")}</ol></div>`;
+}
+
+function judge(a, v, key) {
+  if (a.t === "sel") { const x = v[key + "v"] || ""; return x === "" ? "empty" : x === a.v ? "ok" : "wrong"; }
+  if (a.t === "num") { const x = num(v[key + "v"]); return x === null ? "empty" : Math.abs(x - a.v) < 1e-9 ? "ok" : "wrong"; }
+  const n = num(v[key + "n"]); let d = num(v[key + "d"]);
+  if (a.int && n !== null && d === null) d = 1;
+  if (n === null || d === null) return "empty";
+  if (d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) return "wrong";
+  if (n * a.d !== d * a.n) return "wrong";
+  if (a.raw) return n === a.n && d === a.d ? "ok" : "notraw";
+  return gcd(n, d) === 1 ? "ok" : "kuerzen";
+}
+
+function fmtAns(a, v, key) {
+  if (a.t === "sel") { const x = v[key + "v"] || ""; return x === "" ? "–" : esc(x); }
+  if (a.t === "num") { const x = String(v[key + "v"] ?? "").trim(); return x === "" ? "–" : `${esc(x)} ${a.unit || ""}`; }
+  const n = String(v[key + "n"] ?? "").trim(), d = String(v[key + "d"] ?? "").trim();
+  if (n === "" && d === "") return "–";
+  return (d === "" ? esc(n) : F(esc(n), esc(d))) + (a.unit ? " " + a.unit : "");
+}
+function fmtSol(a) {
+  if (a.t === "sel") return esc(a.v);
+  if (a.t === "num") return `${fz(a.v)} ${a.unit || ""}`;
+  if (a.int && !a.raw) return String(a.n / a.d);
+  return F(a.n, a.d) + (a.int ? ` = ${a.n / a.d}` : "") + (a.unit ? " " + a.unit : "");
+}
+
+function markItems(allOk, res) {
+  const t = TASKS[S.cur];
+  t.items.forEach((it, j) => {
+    const el = document.getElementById("it" + j);
+    el.classList.remove("ok", "no");
+    if (allOk || res[j] === "ok") el.classList.add("ok"); else if (res[j] !== "empty") el.classList.add("no");
+  });
+  rowsOf(t).forEach((r, ri) => {
+    const row = document.getElementById("row" + ri);
+    row.classList.remove("ok", "no");
+    if (allOk || r.every((j) => res[j] === "ok")) row.classList.add("ok");
+    else if (r.some((j) => res[j] !== "ok" && res[j] !== "empty")) row.classList.add("no");
+  });
+}
+
+function showDone() {
+  const st = S.st[S.cur], p = ptsOf(S.cur), m = maxOf(S.cur);
+  let txt;
+  if (st.solved && p === m) txt = `Super! Alles richtig. 🎉 <b>${p} von ${m} Punkten.</b>`;
+  else if (st.solved) txt = `Richtig! Jetzt hast du es geschafft. 👍 Beim ersten Prüfen gab es <b>${p} von ${m} Punkten</b>.`;
+  else txt = `Schau dir die Lösung genau an und schreibe sie ins Heft. Punkte: <b>${p} von ${m}</b>.`;
+  document.getElementById("fb").innerHTML = `<div class="fb ${st.solved ? "ok" : "no"} pop">${txt}</div>`;
+}
+
+function markKz(kres) {
+  const st = S.st[S.cur];
+  Object.keys(kres).forEach((j) => {
+    const s = st.pend[j].length - 1;
+    const el = document.getElementById(`kw${j}_${s}`), row = document.getElementById(`kzrow${j}_${s}`);
+    if (!el) return;
+    el.classList.remove("ok", "no"); row.classList.remove("ok", "no");
+    if (kres[j] === "ok") { el.classList.add("ok"); row.classList.add("ok"); } else if (kres[j] !== "empty") { el.classList.add("no"); row.classList.add("no"); }
+  });
+}
+
+function check() {
+  const t = TASKS[S.cur], st = S.st[S.cur];
+  const res = t.items.map((it, j) => judge(it.a, st.vals, "i" + j));
+  // Kürz-Zeilen, die schon vor diesem Prüfen da waren
+  const kres = {}, kkey = (j) => `k${j}_${st.pend[j].length - 1}`;
+  Object.keys(st.pend).forEach((j) => { if (res[j] !== "ok") kres[j] = judge(t.items[j].a, st.vals, kkey(j)); });
+  if (res.some((r) => r === "empty") || Object.values(kres).some((r) => r === "empty")) {
+    markItems(false, res); markKz(kres);
+    document.getElementById("fb").innerHTML = `<div class="fb no pop">Fülle zuerst alle Kästchen aus.</div>`; return;
+  }
+  st.tries++;
+  let first = false, newKz = false;
+  if (st.pts === null) {
+    first = true;
+    st.cap = st.tips > 0 ? 1 : 2;
+    st.pts = res.map((r) => (r === "ok" ? st.cap : r === "kuerzen" || r === "notraw" ? 1 : 0));
+    st.first = t.items.map((it, j) => ({ txt: fmtAns(it.a, st.vals, "i" + j), r: res[j] }));
+  }
+  // Richtiges, aber nicht vollständig gekürztes Ergebnis: in eine neue Zeile übernehmen
+  let moreKz = false;
+  t.items.forEach((it, j) => {
+    if (res[j] === "kuerzen" && !st.pend[j]) {
+      st.pend[j] = [{ n: num(st.vals["i" + j + "n"]), d: num(st.vals["i" + j + "d"]) ?? 1 }];
+      newKz = true;
+    }
+  });
+  // Kürz-Zeilen auswerten: noch nicht fertig gekürzt → nächste Zeile; falsch gekürzt → keine volle Punktzahl mehr
+  Object.keys(kres).forEach((j) => {
+    const fromFirst = st.first[j] && st.first[j].r === "kuerzen";
+    if (kres[j] === "wrong") st.kzTry[j] = "bad";
+    if (kres[j] === "kuerzen") {
+      const k = kkey(j);
+      st.pend[j].push({ n: num(st.vals[k + "n"]), d: num(st.vals[k + "d"]) });
+      moreKz = true;
+    }
+    if (kres[j] === "ok" && fromFirst && st.kzTry[j] !== "bad") st.pts[j] = st.cap;
+  });
+  const eff = res.map((r, j) => (r === "ok" || kres[j] === "ok" ? "ok" : r));
+  if (eff.every((r) => r === "ok")) { st.solved = true; render(); return; }
+  render();
+  markItems(false, eff); markKz(kres);
+  let msg;
+  const rawStep = t.items.some((it, j) => res[j] === "notraw" && it.a.step);
+  if (newKz) msg = "Dein Ergebnis stimmt! ✂️ <b>Hier kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der neuen Zeile darunter. Kürze dort weiter.";
+  else if (moreKz) msg = "Gut, schon weiter gekürzt! ✂️ <b>Das kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der nächsten Zeile. Kürze dort weiter, bis es nicht mehr geht.";
+  else if (Object.values(kres).includes("wrong")) msg = "Beim Kürzen ist etwas schiefgegangen. Teile <b>Zähler und Nenner durch dieselbe Zahl</b>.";
+  else if (res.includes("kuerzen")) msg = "Fast! Dein Ergebnis stimmt. <b>Hier kannst du aber noch weiter kürzen.</b> Kürze so lange, bis es nicht mehr geht.";
+  else if (rawStep) msg = "Der Wert stimmt. Im <b>ersten Kästchen</b> soll aber das Ergebnis <b>noch ohne Kürzen</b> stehen. Gekürzt wird erst im zweiten Kästchen.";
+  else if (t.items.some((it, j) => res[j] === "notraw" && it.a.ext)) msg = "Der Wert stimmt, aber du sollst genau auf den <b>angegebenen Nenner</b> erweitern. Nimm Zähler und Nenner mit derselben Zahl mal.";
+  else if (res.includes("notraw")) msg = "Der Wert stimmt, aber beim Kehrwert sollst du nur <b>Zähler und Nenner tauschen</b>.";
+  else msg = "Die orange markierten Ergebnisse stimmen noch nicht. Rechne im Heft nach oder hol dir einen Tipp.";
+  const p = ptsOf(S.cur), m = maxOf(S.cur);
+  const extra = newKz || moreKz ? `<br>Wenn du richtig bis zum Ende kürzt, bekommst du die volle Punktzahl.`
+    : first ? `<br><b>Punkte: ${p} von ${m}.</b> Du kannst jetzt weiter üben, die Punkte bleiben so.` : `<br>Deine Punkte: ${p} von ${m}.`;
+  document.getElementById("fb").innerHTML = `<div class="fb no pop">${msg}${extra}</div>`;
+}
+
+function bandOf(pct) { return BANDS.find((b) => pct >= b.min - 1e-9); }
+
+function renderEnd() {
+  renderProgress(); ctr.hidden = false; prevB.disabled = false; nextB.textContent = "Nochmal von vorn";
+  clearInterval(S.timerId);
+  const got = TASKS.reduce((s, t, i) => s + ptsOf(i), 0);
+  const pct = got / MAX * 100, band = bandOf(pct), passed = band.n <= 4;
+  const verdict = {
+    1: "Sehr gut! Du kannst das Thema sicher. 🎉",
+    2: "Gut! Du kannst fast alles. Schau dir deine Fehler unten noch einmal an.",
+    3: "Befriedigend. Das Wichtigste sitzt. Mit etwas Übung wirst du noch besser.",
+    4: "Ausreichend: knapp bestanden. Arbeite die markierten Teilziele noch einmal durch.",
+    5: "Noch nicht bestanden. Wiederhole die markierten Teilziele und versuche es danach noch einmal.",
+    6: "Noch nicht bestanden. Wiederhole die Inputs und Arbeitsblätter unten und versuche es danach noch einmal."
+  }[band.n];
+  // Notenschlüssel in Punkten
+  const rows = BANDS.map((b, k) => {
+    const lo = Math.ceil(b.min / 100 * MAX - 1e-9);
+    const hi = k === 0 ? MAX : Math.ceil(BANDS[k - 1].min / 100 * MAX - 1e-9) - 1;
+    return { b, lo, hi };
+  });
+  // Teilziele
+  const perTZ = TZ.map((z, k) => {
+    const idx = TASKS.map((t, i) => (t.tz === k ? i : -1)).filter((i) => i >= 0);
+    const g = sum(idx.map(ptsOf)), m = sum(idx.map(maxOf));
+    const open = idx.every((i) => S.st[i].pts === null);
+    const q = g / m;
+    const level = open ? "open" : q >= 0.85 ? "ok1" : q >= 0.5 ? "help" : "sol";
+    return { z, idx, g, m, level };
+  });
+  const label = { ok1: "Kann ich sicher", help: "Fast sicher", sol: "Muss ich noch üben", open: "Nicht bearbeitet" };
+  const todo = perTZ.filter((p) => p.level !== "ok1");
+  const letters = "abc";
+  const nrOf = (i, j) => { const rows = rowsOf(TASKS[i]); const ri = rows.findIndex((r) => r.includes(j)); return `${i + 1}${rows.length > 1 ? letters[ri] : ""}`; };
+  // Rückmeldung pro Teilziel: was üben, mit Merkregel und Material
+  const fbCards = todo.map((p, k) => {
+    const wrong = [...new Set(p.idx.flatMap((i) => TASKS[i].items.map((it, j) => (S.st[i].pts && S.st[i].pts[j] < PER_ITEM) || !S.st[i].pts ? nrOf(i, j) : null).filter(Boolean)))];
+    const rule = RULES[TZ.indexOf(p.z)] || "";
+    return `<div class="tzcard ${p.level}" style="--k:${k}">
+      <div class="tzhead"><span class="pill ${p.level}">${label[p.level]}</span><span class="tzpts">${p.g}/${p.m} Punkte</span></div>
+      <b>${p.z.name}</b>
+      ${wrong.length ? `<div class="cap">Noch nicht richtig: Aufgabe ${wrong.join(", ")}</div>` : ""}
+      <div class="tzrule">📌 ${rule}</div>
+      ${p.z.rep ? `<div class="tzdo">👉 Übe Kürzen und Erweitern im <b>${p.z.ab}</b>. Schau dir bei Fehlern die Merkregeln der anderen Teilziele noch einmal an.</div>` : (p.z.input ? `<div class="tzdo">👉 Schau dir den <b>${p.z.input}</b> an${p.z.app ? " (zuerst die Erklärseite in der Mathe-5-App mit „Vormachen“ und „Selbst rechnen“)" : ""} und übe danach im <b>${p.z.ab}</b>.</div>` : `<div class="tzdo">👉 Übe mit den <b>${p.z.ab}</b>.</div>`)}
+    </div>`;
+  }).join("");
+  const kuerzFehler = TASKS.reduce((s, t, i) => s + (S.st[i].first || []).filter((f, j) => f && (f.r === "kuerzen" || (f.r === "notraw" && t.items[j].a.step))).length, 0);
+  const strong = perTZ.filter((p) => p.level === "ok1");
+  const ov = TASKS.map((t, i) => { const rows = rowsOf(t); return t.items.map((it, j) => {
+    const ri = rows.findIndex((r) => r.includes(j));
+    const st = S.st[i], f = st.first ? st.first[j] : null, p = st.pts ? st.pts[j] : 0;
+    const sym = !st.pts ? "–" : p === PER_ITEM ? "✔" : p > 0 ? "◐" : "✘";
+    const cls = !st.pts ? "open" : p === PER_ITEM ? "ok1" : p > 0 ? "help" : "sol";
+    const note = !f ? (st.solShown ? "Lösung angesehen" : "nicht bearbeitet") : f.r === "kuerzen" ? (p === PER_ITEM ? "in der Kürz-Zeile richtig weitergekürzt" : "nicht vollständig gekürzt") : f.r === "notraw" ? (it.a.step ? "schon gekürzt" : it.a.ext ? "falscher Nenner" : "nicht getauscht") : st.tips && p === 1 && f.r === "ok" ? "mit Tipp" : "";
+    const aufg = it.cont ? `<span class="cap">↳ ${it.cap || "gekürzt"}</span>`
+      : (t.story ? t.title : it.q.replace(/<span class="op">=<\/span>\s*<\/span>$/, "</span>")) + (it.cap ? ` <div class="cap">${it.cap}</div>` : "");
+    return `<tr class="${cls}"><td class="nr">${i + 1}${rows.length > 1 ? letters[ri] : ""}</td><td class="aufg">${aufg}</td><td>${f ? f.txt : "–"}${note ? `<div class="cap">${note}</div>` : ""}</td><td>${fmtSol(it.a)}</td><td class="pt"><span class="sym ${cls}">${sym}</span> ${p}/${PER_ITEM}</td></tr>`;
+  }).join(""); }).join("");
+  const usedMin = S.end ? Math.min(MIN, Math.round((MIN * 60000 - Math.max(0, S.end - Date.now())) / 60000)) : 0;
+  stage.innerHTML = `
+    <p class="eyebrow">Auswertung${S.name ? " von " + esc(S.name) : ""}</p>
+    <div class="grade ${passed ? "pass" : "fail"} pop">
+      <div class="gl"><span class="big">${got} / ${MAX}</span><span class="cap">Punkte · ${fmtPct(pct)} %</span></div>
+      <div class="gr"><span class="note">${band.g} (${band.n})</span><span class="pf">${passed ? "✔ Bestanden" : "✘ Noch nicht bestanden"}</span></div>
+    </div>
+    <h2 style="margin-top:14px">${verdict}</h2>
+    <span class="meter"><i id="mtr"></i></span>
+    <p class="cap">Ungefähre Note nach einem üblichen Notenschlüssel. Bestanden ist ab Note 4 (ausreichend).</p>
+
+    <h3 class="sub">${todo.length ? "Das solltest du dir noch einmal anschauen" : "Alle Teilziele sicher!"}</h3>
+    ${todo.length ? `<div class="tzcards">${fbCards}</div>` : `<div class="todo"><b>Super!</b> Du kannst alle Teilziele sicher. ${NEXT_HINT}</div>`}
+    ${kuerzFehler ? `<div class="todo">✂️ <b>Tipp zum Kürzen:</b> Bei ${kuerzFehler} ${kuerzFehler === 1 ? "Teilaufgabe" : "Teilaufgaben"} hat das Kürzen nicht gepasst. Teile Zähler und Nenner durch dieselbe Zahl. Probiere 2, 3, 5 … so lange, bis es nicht mehr geht.</div>` : ""}
+    ${strong.length && todo.length ? `<div class="strong"><b>Das kannst du schon sicher:</b><ul>${strong.map((p) => `<li>✔ ${p.z.name}</li>`).join("")}</ul></div>` : ""}
+
+    <h3 class="sub">Deine Aufgaben im Überblick</h3>
+    <div class="tw"><table class="res ov">
+      <thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig ist</th><th>Punkte</th></tr></thead>
+      <tbody>${ov}</tbody>
+    </table></div>
+
+    <h3 class="sub">Deine Teilziele</h3>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Teilziel</th><th>Punkte</th><th>Ergebnis</th></tr></thead>
+      <tbody>${perTZ.map((p) => `<tr><td>${p.z.name}</td><td>${p.g}/${p.m}</td><td><span class="pill ${p.level}">${label[p.level]}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+
+    <h3 class="sub">Notenschlüssel</h3>
+    <div class="tw"><table class="res key">
+      <thead><tr><th>Note</th><th>Prozent</th><th>Punkte</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.b.n === band.n ? "me" : ""}"><td>${r.b.g} (${r.b.n})</td><td>ab ${fmtPct(r.b.min)} %</td><td>${r.lo}–${r.hi}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="stamp">Bearbeitet am ${new Date().toLocaleDateString("de-DE")} · Zeit: ca. ${usedMin} min · Zeige diese Seite deiner Lehrkraft.</p>`;
+  requestAnimationFrame(() => setTimeout(() => { const m = document.getElementById("mtr"); if (m) m.style.width = pct + "%"; }, 60));
+}
+
+function go(i) { S.cur = Math.max(0, Math.min(TASKS.length, i)); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+prevB.onclick = () => go(S.cur - 1);
+nextB.onclick = () => {
+  if (S.cur === TASKS.length) { TASKS = makeTasks(); S.st = newSt(); S.timeUp = false; clearInterval(S.timerId); document.getElementById("timer").hidden = true; S.cur = -1; renderStart(); return; }
+  go(S.cur + 1);
+};
+renderStart();
+
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>
+
+</html>

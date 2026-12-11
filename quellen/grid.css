@@ -1,0 +1,32 @@
+/* ===== Karo-Raster für schriftliches Rechnen ===== */
+:root { --karo: #c9d3ef; --carry: #d62839; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --karo: #343a6e; --carry: #ff6b78; } }
+:root[data-theme="dark"] { --karo: #343a6e; --carry: #ff6b78; }
+.cg { display: inline-grid; grid-template-columns: repeat(var(--n), 1.9em); grid-auto-rows: 1.9em; font: 700 clamp(22px, 5.4vw, 30px)/1 var(--font-body);
+  background-image: linear-gradient(var(--karo) 1px, transparent 1px), linear-gradient(90deg, var(--karo) 1px, transparent 1px);
+  background-size: 1.9em 1.9em; border-right: 1px solid var(--karo); border-bottom: 1px solid var(--karo); margin: 8px 0 4px; vertical-align: top; }
+.cg .c { display: grid; place-items: center; min-width: 0; position: relative; }
+.cg .c.hd { color: var(--carry); font-size: .55em; }
+.cg .c.sg { color: var(--ink); }
+.cg .c.car { color: var(--carry); font-size: .6em; align-content: end; padding-bottom: 2px; }
+.cg .c.top { border-top: 3px solid var(--ink); }
+.cg .c.dbl { border-bottom: 6px double var(--ink); }
+.cg .c.cur:not(.hd) { background: var(--fill-soft); }
+.cg .c.hd.cur { text-decoration: underline 3px; }
+.cg input.box { width: 1.45em; height: 1.45em; font: 700 1em var(--font-body); padding: 0; border-radius: 6px; }
+.cg input.box.s { width: 1.7em; height: 1.7em; font-size: 1em; }
+.cg .hl { padding: 0 3px; }
+.exgrid { overflow-x: auto; }
+.exshort { font-size: 15px; color: var(--muted); margin-top: 2px; }
+.choices .btn .cg { font-size: 20px; margin: 2px 0; }
+.verdict .cg { font-size: 20px; }
+.anim .cg .nw { animation: fadein .5s both; animation-delay: calc(.4s + var(--k, 0) * 180ms); }
+.anim .cg .c.car.nw { animation-delay: 1.4s; }
+.anim .cg .c.rs.nw { animation-delay: .9s; }
+@keyframes lineIn { from { border-top-color: transparent; } }
+@keyframes dblIn { from { border-bottom-color: transparent; } }
+.anim .cg .c.nwl { animation: lineIn .8s both; animation-delay: .5s; }
+.anim .cg .c.nwd { animation: dblIn .8s both; animation-delay: .5s; }
+.anim .cg .c.rs.nw.nwd { animation: fadein .5s both, dblIn .8s both; }
+.say { font-size: 17px; margin: 4px 0 0; max-width: 62ch; }
+.logo .pm { font-size: 34px; line-height: 1; }
